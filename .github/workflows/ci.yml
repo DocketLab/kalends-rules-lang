@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+jobs:
+  fmt:
+    name: Formatting
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - run: cargo fmt --check
+
+  test:
+    name: Clippy and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy --locked --all-targets
+      - run: cargo test --locked
+      - run: cargo run --locked -- fmt --check samples
+
+  engine:
+    name: Engine lint and tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest -q
+
+  check:
+    name: krc check with the engine
+    # The packs compile and the engine judges them (spec/engine.md §4.5, D-11): every fixture
+    # passes and no coverage gap remains. The golden packs' checksums read verified.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - run: uv sync --locked --project engine
+      - run: cargo build --locked
+      - name: Check the sample and test packs
+        env:
+          KRC_RUNNER: uv run --project engine kalends-pack-check
+        run: |
+          target/debug/krc check samples/xx-example
+          for pack in tests/packs/*/; do target/debug/krc check "$pack"; done
+      - name: The golden packs read verified
+        run: for f in tests/golden/*.yaml; do uv run --project engine kalends-pack-checksum "$f" --check; done

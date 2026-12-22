@@ -1,0 +1,35 @@
+{
+  "name": "krl",
+  "displayName": "Kalends rules language",
+  "description": "Syntax colouring for the Kalends rules language (.krl files).",
+  "version": "0.1.0",
+  "publisher": "docketlab",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/DocketLab/kalends-rules-lang" },
+  "engines": { "vscode": "^1.75.0" },
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "krl",
+        "aliases": ["Kalends rules language", "krl"],
+        "extensions": [".krl"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      { "language": "krl", "scopeName": "source.krl", "path": "./syntaxes/krl.tmLanguage.json" }
+    ],
+    "configurationDefaults": {
+      "[krl]": {
+        "editor.insertSpaces": true,
+        "editor.tabSize": 2,
+        "editor.detectIndentation": false,
+        "files.eol": "\n",
+        "files.encoding": "utf8",
+        "files.insertFinalNewline": true,
+        "files.trimTrailingWhitespace": true
+      }
+    }
+  }
+}

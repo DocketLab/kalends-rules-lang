@@ -1,0 +1,76 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Kalends rules language",
+  "scopeName": "source.krl",
+  "fileTypes": ["krl"],
+  "comment": "Follows the lexical rules of spec/language.md §4. Keep the word lists in step with the parser (src/parse.rs): tests/editors.rs checks that every keyword it reads is here.",
+  "patterns": [
+    { "include": "#refused" },
+    { "include": "#string" },
+    { "include": "#comment" },
+    { "include": "#name" },
+    { "include": "#choice" },
+    { "include": "#date" },
+    { "include": "#number" },
+    { "include": "#arrow" },
+    { "include": "#keyword" }
+  ],
+  "repository": {
+    "refused": {
+      "comment": "Tabs and carriage returns are refused anywhere in a file (§4).",
+      "match": "[\\t\\r]",
+      "name": "invalid.illegal.character.krl"
+    },
+    "string": {
+      "begin": "\"",
+      "end": "\"|$",
+      "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.krl" } },
+      "endCaptures": { "0": { "name": "punctuation.definition.string.end.krl" } },
+      "name": "string.quoted.double.krl",
+      "patterns": [
+        { "match": "\\\\[\"\\\\]", "name": "constant.character.escape.krl" },
+        { "match": "\\\\.?", "name": "invalid.illegal.escape.krl" }
+      ]
+    },
+    "comment": {
+      "match": "(#).*$",
+      "name": "comment.line.number-sign.krl",
+      "captures": { "1": { "name": "punctuation.definition.comment.krl" } }
+    },
+    "name": {
+      "comment": "The id of a rule, the name of a pack or of a calendar, where they are declared or named.",
+      "match": "(?<![\\w.\\-])(rule|pack|calendar|depends\\s+on)\\s+(?!days?(?![\\w.\\-]))([A-Za-z0-9][A-Za-z0-9_.\\-]*)",
+      "captures": {
+        "1": { "name": "keyword.control.krl" },
+        "2": { "name": "entity.name.function.krl" }
+      }
+    },
+    "choice": {
+      "comment": "The legal choices the language makes explicit: end-of-month convention, criticality, rolling, counting of presumed receipt; and the closed sets of values (who is responsible, weekdays).",
+      "patterns": [
+        { "match": "(?<![\\w.\\-])end\\s+of\\s+month(?![\\w.\\-])", "name": "constant.language.choice.krl" },
+        { "match": "(?<![\\w.\\-])(calendar|working)(?=\\s+days?(?![\\w.\\-]))", "name": "constant.language.choice.krl" },
+        {
+          "match": "(?<![\\w.\\-])(clamp|overflow|fatal|important|routine|forward|backward|attorney|paralegal|team\\s+member|monday|tuesday|wednesday|thursday|friday|saturday|sunday)(?![\\w.\\-])",
+          "name": "constant.language.choice.krl"
+        }
+      ]
+    },
+    "date": {
+      "match": "(?<![\\w.\\-])[0-9]{4}-[0-9]{2}-[0-9]{2}(?![\\w.\\-])",
+      "name": "constant.numeric.date.krl"
+    },
+    "number": {
+      "match": "(?<![\\w.\\-])[0-9]+(?:\\.[0-9]+)*(?![\\w\\-])",
+      "name": "constant.numeric.krl"
+    },
+    "arrow": {
+      "match": "->|→",
+      "name": "keyword.operator.arrow.krl"
+    },
+    "keyword": {
+      "match": "(?<![\\w.\\-])(after|and|author|before|calendar|changelog|citation|closed|closes|closures|completed|criticality|date|day|days|defaults|depends|done|due|effective|examples|extendable|format|from|given|holidays|if|is|jurisdictions|later|licence|month|months|no|nominal|not|note|on|only|open|opens|or|pack|presumed|profiles|published|receipt|remind|reminders|responsible|roll|rule|skipped|starts|to|unless|until|verification|version|weekend|when|whichever|year|years)(?![\\w.\\-])",
+      "name": "keyword.control.krl"
+    }
+  }
+}

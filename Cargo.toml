@@ -1,0 +1,12 @@
+[package]
+name = "krc"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Compiler for the Kalends rules language: turns practitioner-written deadline rules into Kalends rule packs"
+license = "MIT"
+repository = "https://github.com/DocketLab/kalends-rules-lang"
+publish = false
+
+[dependencies]
+sha2 = { version = "0.10", default-features = false }
